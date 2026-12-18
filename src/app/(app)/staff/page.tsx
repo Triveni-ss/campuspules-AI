@@ -44,6 +44,8 @@ export default async function StaffPage({
     getBuildings(),
   ]);
 
+  const typedIssues = issues as Awaited<ReturnType<typeof getIssues>>;
+
   const byStatus = stats.byStatus;
   const openCount = (byStatus.ASSIGNED ?? 0) + (byStatus.IN_PROGRESS ?? 0) + (byStatus.ON_HOLD ?? 0);
 
@@ -122,7 +124,7 @@ export default async function StaffPage({
               />
             ) : (
               <div>
-                {issues.map((issue) => (
+                {typedIssues.map((issue: typeof issues[number]) => (
                   <IssueCard key={issue.id} issue={issue} showReporter />
                 ))}
               </div>

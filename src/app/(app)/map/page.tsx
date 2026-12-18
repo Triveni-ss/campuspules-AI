@@ -17,7 +17,7 @@ export default async function MapPage() {
   const user = await requireUser();
   const issues = await getIssues({}, user, 200);
 
-  const markers: MapIssue[] = issues.map((issue) => ({
+  const markers: MapIssue[] = issues.map((issue: typeof issues[number]) => ({
     id: issue.id,
     complaintId: issue.complaintId,
     title: issue.title,

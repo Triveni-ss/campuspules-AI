@@ -506,7 +506,7 @@ async function main() {
   const studentId = userIds.get("student@campuspulse.demo")!;
   const staffId = userIds.get("staff@campuspulse.demo")!;
   const issueLinks = new Map(
-    (await prisma.issue.findMany({ select: { id: true, complaintId: true } })).map((issue) => [
+    (await prisma.issue.findMany({ select: { id: true, complaintId: true } })).map((issue: { id: string; complaintId: string }) => [
       issue.complaintId,
       issue.id,
     ]),

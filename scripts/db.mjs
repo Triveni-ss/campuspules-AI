@@ -1,8 +1,10 @@
+import { existsSync } from "node:fs";
 import EmbeddedPostgres from "embedded-postgres";
 
 // Local-only PostgreSQL for development. Production uses a managed DATABASE_URL.
+const databaseDir = ".pgdata";
 const pg = new EmbeddedPostgres({
-  databaseDir: ".pgdata",
+  databaseDir,
   user: "postgres",
   password: "postgres",
   port: 55432,
@@ -14,7 +16,11 @@ const pg = new EmbeddedPostgres({
   },
 });
 
-await pg.initialise();
+// initdb must only run once per data directory. It fails when .pgdata already
+// contains an initialized cluster, so keep existing data and just start it.
+if (!existsSync(`${databaseDir}/PG_VERSION`)) {
+  await pg.initialise();
+}
 await pg.start();
 
 try {

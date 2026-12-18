@@ -15,6 +15,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
+  Undo2,
   UserRound,
   Wrench,
   X,
@@ -22,7 +23,7 @@ import {
 
 import { Brand } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { demoLoginAction, logoutAction } from "@/app/actions/auth";
+import { logoutAction, previewDemoAction, returnToAccountAction } from "@/app/actions/auth";
 import type { Role } from "@/lib/domain";
 
 const demoRoles = [
@@ -72,10 +73,16 @@ const navByRole: Record<Role, { href: string; label: string; icon: typeof Compas
 export function AppShell({
   user,
   unreadCount = 0,
+  demoEnabled = false,
+  demoSession = false,
+  canReturnToAccount = false,
   children,
 }: {
   user: { name: string; email: string; role: Role; departmentName?: string | null };
   unreadCount?: number;
+  demoEnabled?: boolean;
+  demoSession?: boolean;
+  canReturnToAccount?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -160,42 +167,71 @@ export function AppShell({
             {mini ? null : "My profile"}
           </Link>
 
-          {!mini ? (
-            <p className="px-3 pb-2 pt-8 font-mono text-[10px] uppercase tracking-[0.18em] text-rail-muted">
-              Switch demo role
-            </p>
-          ) : null}
-          {demoRoles.map((role) => {
-            const Icon = role.icon;
-            const active = role.role === user.role;
-            return (
-              <form key={role.role} action={demoLoginAction}>
-                <input type="hidden" name="role" value={role.role} />
-                <button
-                  type="submit"
-                  aria-label={mini ? `Sign in as ${role.label}` : undefined}
-                  title={mini ? `Sign in as ${role.label}` : undefined}
-                  className={`mb-1 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[4px] px-3 text-left text-[13px] transition-colors duration-150 ${
-                    active ? "bg-pulse/15 text-rail-accent" : "text-rail-muted hover:bg-paper/5 hover:text-rail"
-                  } ${mini ? "justify-center px-0" : ""}`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" aria-hidden />
-                  {mini ? null : role.label}
-                </button>
-              </form>
-            );
-          })}
+          {(demoEnabled || canReturnToAccount) && (
+            <>
+              {!mini ? (
+                <p className="px-3 pb-2 pt-8 font-mono text-[10px] uppercase tracking-[0.18em] text-rail-muted">
+                  Demo preview
+                </p>
+              ) : null}
+              {canReturnToAccount ? (
+                <form action={returnToAccountAction}>
+                  <button
+                    type="submit"
+                    aria-label={mini ? "Back to my account" : undefined}
+                    title={mini ? "Back to my account" : undefined}
+                    className={`mb-1 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[4px] px-3 text-left text-[13px] text-rail-accent transition-colors duration-150 hover:bg-paper/5 hover:text-rail ${
+                      mini ? "justify-center px-0" : ""
+                    }`}
+                  >
+                    <Undo2 className="h-4 w-4 shrink-0" aria-hidden />
+                    {mini ? null : "Back to my account"}
+                  </button>
+                </form>
+              ) : null}
+              {demoEnabled
+                ? demoRoles.map((role) => {
+                    const Icon = role.icon;
+                    const active = demoSession && role.role === user.role;
+                    return (
+                      <form key={role.role} action={previewDemoAction}>
+                        <input type="hidden" name="role" value={role.role} />
+                        <button
+                          type="submit"
+                          aria-label={mini ? `Preview as ${role.label}` : undefined}
+                          title={mini ? `Preview as ${role.label}` : undefined}
+                          className={`mb-1 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[4px] px-3 text-left text-[13px] transition-colors duration-150 ${
+                            active ? "bg-pulse/15 text-rail-accent" : "text-rail-muted hover:bg-paper/5 hover:text-rail"
+                          } ${mini ? "justify-center px-0" : ""}`}
+                        >
+                          <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                          {mini ? null : role.label}
+                        </button>
+                      </form>
+                    );
+                  })
+                : null}
+            </>
+          )}
         </nav>
 
         <div className="shrink-0 border-t border-paper/10 p-4">
           <div className={`flex items-center gap-3 ${mini ? "justify-center" : ""}`}>
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-rail-muted/30 bg-paper/10 font-mono text-[11px] font-semibold text-rail-accent">
+            <span
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-rail-muted/30 bg-paper/10 font-mono text-[11px] font-semibold text-rail-accent"
+              title={demoSession ? "Demo session" : undefined}
+            >
               {initials}
             </span>
             {mini ? null : (
               <span className="min-w-0">
                 <span className="block truncate text-[13px] font-medium text-rail">{user.name}</span>
                 <span className="block truncate font-mono text-[10px] text-rail-muted">{user.email}</span>
+                {demoSession ? (
+                  <span className="mt-1 inline-flex rounded-[3px] border border-pulse/50 bg-pulse/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-rail-accent">
+                    Demo session
+                  </span>
+                ) : null}
               </span>
             )}
           </div>

@@ -9,7 +9,6 @@ import {
   MessageSquare,
   UserRoundCheck,
 } from "lucide-react";
-import type { NotificationType } from "@prisma/client";
 
 import { PageHeading } from "@/components/dashboard/page-heading";
 import { SectionHeading } from "@/components/dashboard/section-heading";
@@ -22,7 +21,7 @@ import { formatDateTime } from "@/lib/format";
 import { getNotifications, getUnreadCount } from "@/lib/notifications";
 import { requireUser } from "@/lib/session";
 
-const icons: Record<NotificationType, typeof Bell> = {
+const icons: Record<string, typeof Bell> = {
   ISSUE_REPORTED: ClipboardList,
   ISSUE_ASSIGNED: UserRoundCheck,
   ISSUE_STATUS: BellRing,
@@ -90,7 +89,7 @@ export default async function NotificationsPage() {
             />
           ) : (
             <ul className="divide-y divide-line">
-              {notifications.map((notification) => {
+              {notifications.map((notification: typeof notifications[number]) => {
                 const Icon = icons[notification.type] ?? Bell;
                 const unreadItem = !notification.readAt;
                 return (

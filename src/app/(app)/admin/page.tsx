@@ -56,12 +56,15 @@ export default async function AdminPage({
     getDepartments(),
   ]);
 
+  // TypeScript needs help inferring the issues type
+  const typedIssues = issues as Awaited<ReturnType<typeof getIssues>>;
+
   const byStatus = stats.byStatus;
   const categoryRows = Object.entries(stats.byCategory)
     .map(([category, value]) => ({ category, value: value ?? 0 }))
     .sort((a, b) => b.value - a.value);
   const maxCategory = Math.max(1, ...categoryRows.map((row) => row.value));
-  const maxBuilding = Math.max(1, ...stats.byBuilding.map((row) => row.count));
+  const maxBuilding = Math.max(1, ...stats.byBuilding.map((row: { building: string; count: number }) => row.count));
 
   return (
     <div className="space-y-8">
@@ -149,7 +152,7 @@ export default async function AdminPage({
               />
             ) : (
               <div>
-                {issues.map((issue) => (
+                {typedIssues.map((issue: typeof issues[number]) => (
                   <IssueCard key={issue.id} issue={issue} showReporter showAssignee />
                 ))}
               </div>
@@ -190,7 +193,7 @@ export default async function AdminPage({
               {stats.byBuilding.length === 0 ? (
                 <li className="text-[12px] text-ink-soft">No active reports right now.</li>
               ) : (
-                stats.byBuilding.map((row) => (
+                stats.byBuilding.map((row: { building: string; count: number }) => (
                   <li key={row.building}>
                     <div className="flex items-baseline justify-between gap-3">
                       <span className="truncate text-[12px] font-medium text-forest">{row.building}</span>

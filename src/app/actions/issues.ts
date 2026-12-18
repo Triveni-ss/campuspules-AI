@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import type { IssueCategory, IssueStatus, Priority, Prisma, Role } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
+import type { IssueCategory, IssueStatus, Priority, Role } from "@/lib/domain";
 
 import { analyzeIssue } from "@/lib/ai/analyze-issue";
 import {
@@ -72,7 +73,7 @@ async function nextComplaintId(tx: Prisma.TransactionClient) {
     where: { complaintId: { startsWith: `${prefix}-` } },
     select: { complaintId: true },
   });
-  const highest = rows.reduce((max, row) => {
+  const highest = rows.reduce((max: number, row: { complaintId: string }) => {
     const value = Number(row.complaintId.slice(prefix.length + 1));
     return Number.isFinite(value) ? Math.max(max, value) : max;
   }, 0);
@@ -145,7 +146,7 @@ export async function createIssueAction(
 
   let created;
   try {
-    created = await prisma.$transaction(async (tx) => {
+    created = await prisma.$transaction(async (tx: Prisma.TransactionClient) => {
       const complaintId = await nextComplaintId(tx);
       const issue = await tx.issue.create({
         data: {

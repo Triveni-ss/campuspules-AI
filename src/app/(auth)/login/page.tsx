@@ -1,10 +1,12 @@
 import { ArrowRight, GraduationCap, ShieldCheck, Wrench } from "lucide-react";
+import Link from "next/link";
 
 import { demoLoginAction } from "@/app/actions/auth";
 import { Brand } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LoginForm } from "@/components/auth/login-form";
 import { demoAccounts } from "@/lib/demo-accounts";
+import { demoLoginsEnabled } from "@/lib/demo-mode";
 
 const roleIcons = {
   STUDENT: GraduationCap,
@@ -18,7 +20,18 @@ const capabilities = [
   { number: "03", label: "Recover", text: "Find what the campus found." },
 ];
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ registered?: string | string[]; error?: string | string[]; account?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const registered = params.registered === "1";
+  const demoUnavailable = params.error === "demo-unavailable";
+  const accountDeleted = params.account === "deleted";
+  const accountDeactivated = params.account === "deactivated";
+  const demosEnabled = demoLoginsEnabled();
+
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       <section className="campus-grid relative hidden flex-col justify-between overflow-hidden bg-evergreen p-10 text-rail lg:flex">
@@ -71,46 +84,97 @@ export default function LoginPage() {
           </div>
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-moss">Workspace access</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.035em] text-forest">Welcome back</h1>
-          <p className="mt-2 text-sm text-ink-soft">Sign in with a demo account or your campus email.</p>
+          <p className="mt-2 text-sm text-ink-soft">Sign in with your registered campus email, or use a seeded demo account.</p>
+
+          {registered && (
+            <p
+              role="status"
+              className="mt-6 flex items-start gap-2 rounded-[4px] border border-forest/30 bg-sage/40 px-3 py-2.5 text-[13px] text-forest"
+            >
+              <span>Account created successfully. Sign in with your new email and password.</span>
+            </p>
+          )}
+          {demoUnavailable && (
+            <p
+              role="alert"
+              className="mt-6 flex items-start gap-2 rounded-[4px] border border-alert/40 bg-alert/10 px-3 py-2.5 text-[13px] text-[#963a33]"
+            >
+              <span>That demo account is unavailable. Try another demo account or sign in with your email.</span>
+            </p>
+          )}
+          {accountDeleted && (
+            <p
+              role="status"
+              className="mt-6 flex items-start gap-2 rounded-[4px] border border-forest/30 bg-sage/40 px-3 py-2.5 text-[13px] text-forest"
+            >
+              <span>Your account and its data were permanently deleted.</span>
+            </p>
+          )}
+          {accountDeactivated && (
+            <p
+              role="status"
+              className="mt-6 flex items-start gap-2 rounded-[4px] border border-forest/30 bg-sage/40 px-3 py-2.5 text-[13px] text-forest"
+            >
+              <span>
+                Your account was deactivated because it has complaint or activity history. Contact campus operations
+                to restore it.
+              </span>
+            </p>
+          )}
 
           <div className="mt-8">
             <LoginForm />
           </div>
 
-          <div className="my-7 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-moss">
-            <span className="h-px flex-1 bg-line" />
-            or continue with a demo account
-            <span className="h-px flex-1 bg-line" />
-          </div>
-
-          <div className="space-y-2">
-            {demoAccounts.map((user) => {
-              const Icon = roleIcons[user.role];
-              return (
-                <form key={user.email} action={demoLoginAction}>
-                  <input type="hidden" name="email" value={user.email} />
-                  <button
-                    type="submit"
-                    className="flex w-full cursor-pointer items-center justify-between rounded-[4px] border border-line bg-paper px-3.5 py-3 text-left transition-colors duration-150 hover:border-forest hover:bg-sage/30"
-                  >
-                    <span className="flex items-center gap-3">
-                      <span className="rounded-[3px] border border-line bg-ivory p-2 text-forest">
-                        <Icon className="h-4 w-4" aria-hidden />
-                      </span>
-                      <span>
-                        <span className="block text-[13px] font-medium text-forest">{user.name}</span>
-                        <span className="block font-mono text-[10px] text-moss">{user.title}</span>
-                      </span>
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-moss" aria-hidden />
-                  </button>
-                </form>
-              );
-            })}
-          </div>
-          <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.08em] text-moss">
-            Demo accounts · Password Campus@2026
+          <p className="mt-5 text-center text-sm text-ink-soft">
+            Don&apos;t have an account?{" "}
+            <Link href="/register" className="font-medium text-forest underline decoration-transparent hover:decoration-forest">
+              Create one
+            </Link>
           </p>
+
+          {demosEnabled ? (
+            <>
+              <div className="my-7 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.12em] text-moss">
+                <span className="h-px flex-1 bg-line" />
+                or continue with a demo account
+                <span className="h-px flex-1 bg-line" />
+              </div>
+
+              <p className="mb-2 text-[11px] leading-relaxed text-ink-soft">
+                Demo buttons sign in as seeded demo users. They do not use your registered account.
+              </p>
+
+              <div className="space-y-2">
+                {demoAccounts.map((user) => {
+                  const Icon = roleIcons[user.role];
+                  return (
+                    <form key={user.email} action={demoLoginAction}>
+                      <input type="hidden" name="email" value={user.email} />
+                      <button
+                        type="submit"
+                        className="flex w-full cursor-pointer items-center justify-between rounded-[4px] border border-line bg-paper px-3.5 py-3 text-left transition-colors duration-150 hover:border-forest hover:bg-sage/30"
+                      >
+                        <span className="flex items-center gap-3">
+                          <span className="rounded-[3px] border border-line bg-ivory p-2 text-forest">
+                            <Icon className="h-4 w-4" aria-hidden />
+                          </span>
+                          <span>
+                            <span className="block text-[13px] font-medium text-forest">{user.name}</span>
+                            <span className="block font-mono text-[10px] text-moss">{user.title}</span>
+                          </span>
+                        </span>
+                        <ArrowRight className="h-4 w-4 text-moss" aria-hidden />
+                      </button>
+                    </form>
+                  );
+                })}
+              </div>
+              <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.08em] text-moss">
+                Demo accounts · Password Campus@2026
+              </p>
+            </>
+          ) : null}
         </div>
       </section>
     </div>
