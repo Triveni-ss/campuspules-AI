@@ -15,6 +15,7 @@ CampusPulse AI is a Next.js campus operations app with a distinctive Forest/Ivor
 - **Student tracking** — own issues only, with search, status/priority/category/building filters, photo gallery, status stepper, department/assignee, public timeline and resolution details.
 - **Admin operations** — real dashboard metrics, all/new/in-review/high-priority/to-assign/assigned/active/resolved views, search and filters, category/priority/department editing, internal notes, approve/reject with reason, and department + staff assignment.
 - **Staff portal** — only assigned tasks; accept/start, work notes, hold with reason, resume, resolve with a mandatory fix note and optional completion photos.
+- **Admin-provisioned maintenance access** — administrators create maintenance usernames and passwords at `/admin/maintenance-workers`; workers sign in at `/maintenance/login`.
 - **Notifications** — in-app inbox with unread badge, mark-one and mark-all-read, and notifications for submission, approval, rejection, assignment, progress, hold and resolution. Admins are notified of new reports; new assignees are notified of assignments.
 - **Role-scoped detail page** — one reusable `/issues/[id]` view with role-specific actions. Students cannot see other students' reports or internal notes; staff cannot see unrelated assignments.
 - **Live campus map** — schematic building map fed by real issues, with role-scoped markers, search, filters and links to the underlying reports.
@@ -58,16 +59,16 @@ npm run dev
 
 Open <http://localhost:3000>. `npm run db:reset` recreates the schema and reseeds demo data. Production uses a standard `DATABASE_URL` and does not need `npm run db`.
 
-### Demo accounts
+### Seeded accounts
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Student | `student@campuspulse.demo` | `Campus@2026` |
-| Administrator | `admin@campuspulse.demo` | `Campus@2026` |
-| Maintenance | `staff@campuspulse.demo` | `Campus@2026` |
-| Plumbing staff | `plumbing@campuspulse.demo` | `Campus@2026` |
+| Role | Sign in at | Email | Password |
+| --- | --- | --- | --- |
+| Student | `/login` | `student@campuspulse.demo` | `Campus@2026` |
+| Administrator | `/login` | `admin@campuspulse.demo` | `Campus@2026` |
+| Maintenance | `/maintenance/login` | `staff@campuspulse.demo` | `Campus@2026` |
+| Plumbing staff | `/maintenance/login` | `plumbing@campuspulse.demo` | `Campus@2026` |
 
-One-click demo role buttons are available on `/login` and in the sidebar. They sign in real database users.
+These accounts are created by `prisma/seed.ts` and sign in with their username or email plus the password above; there are no one-click demo logins. Administrators can create and deactivate maintenance accounts at `/admin/maintenance-workers`; the seeded maintenance users support the demo issue assignments and can be deactivated from that page.
 
 ### Environment
 
@@ -88,12 +89,14 @@ AI_PROVIDER="none"
 | Route | Access | Purpose |
 | --- | --- | --- |
 | `/` | Any | Redirects to `/dashboard` |
-| `/login` | Public | Email/password or demo role sign-in |
+| `/login` | Public | Student and administrator sign-in |
+| `/maintenance/login` | Public | Maintenance worker sign-in (admin-created accounts) |
 | `/dashboard` | Signed in | Redirects by role |
 | `/student` | `STUDENT` | Own reports, search and filters |
 | `/report` | `STUDENT` | Live report form with photo upload |
 | `/issues/[id]` | Authorized | Shared detail page with role-specific actions |
 | `/admin` | `ADMIN` | Issue operations center and real metrics |
+| `/admin/maintenance-workers` | `ADMIN` | Create and deactivate maintenance worker accounts |
 | `/staff` | `MAINTENANCE` | Assigned work queue |
 | `/notifications` | Signed in | In-app notification inbox |
 | `/map` | Signed in | Live issue map, scoped by role |
