@@ -20,7 +20,7 @@ function SubmitButton({ label }: { label: string }) {
 
 export function LoginForm({
   action = loginAction,
-  identifierPlaceholder = "student or you@campus.edu",
+  identifierPlaceholder = "username or you@campus.edu",
   passwordPlaceholder = "Your password",
   submitLabel = "Sign in",
 }: {

@@ -59,7 +59,7 @@ npm run dev
 
 Open <http://localhost:3000>. `npm run db:reset` recreates the schema and reseeds demo data. Production uses a standard `DATABASE_URL` and does not need `npm run db`.
 
-### Demo accounts
+### Seeded accounts
 
 | Role | Sign in at | Email | Password |
 | --- | --- | --- | --- |
@@ -68,7 +68,7 @@ Open <http://localhost:3000>. `npm run db:reset` recreates the schema and reseed
 | Maintenance | `/maintenance/login` | `staff@campuspulse.demo` | `Campus@2026` |
 | Plumbing staff | `/maintenance/login` | `plumbing@campuspulse.demo` | `Campus@2026` |
 
-The student account has a one-click demo button on `/login` and in the sidebar. Maintenance accounts are normally created by an administrator at `/admin/maintenance-workers`; the seeded maintenance users above support the demo issue assignments and can be deactivated from that page.
+These accounts are created by `prisma/seed.ts` and sign in with their username or email plus the password above; there are no one-click demo logins. Administrators can create and deactivate maintenance accounts at `/admin/maintenance-workers`; the seeded maintenance users support the demo issue assignments and can be deactivated from that page.
 
 ### Environment
 
@@ -89,7 +89,7 @@ AI_PROVIDER="none"
 | Route | Access | Purpose |
 | --- | --- | --- |
 | `/` | Any | Redirects to `/dashboard` |
-| `/login` | Public | Student and administrator sign-in, student demo button |
+| `/login` | Public | Student and administrator sign-in |
 | `/maintenance/login` | Public | Maintenance worker sign-in (admin-created accounts) |
 | `/dashboard` | Signed in | Redirects by role |
 | `/student` | `STUDENT` | Own reports, search and filters |

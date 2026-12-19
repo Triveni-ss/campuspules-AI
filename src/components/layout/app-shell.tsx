@@ -7,7 +7,6 @@ import {
   Bell,
   CirclePlus,
   Compass,
-  GraduationCap,
   LayoutDashboard,
   LogOut,
   MapPinned,
@@ -22,10 +21,8 @@ import { AnimatePresence, motion } from "motion/react";
 
 import { Brand } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { demoLoginAction, logoutAction } from "@/app/actions/auth";
+import { logoutAction } from "@/app/actions/auth";
 import type { Role } from "@/lib/domain";
-
-const demoRoles = [{ role: "STUDENT" as const, label: "Student", icon: GraduationCap }];
 
 const pageTitles: Record<string, string> = {
   "/student": "My reports",
@@ -67,8 +64,6 @@ const navByRole: Record<Role, { href: string; label: string; icon: typeof Compas
   ],
 };
 
-const activeItem =
-  "bg-rail/10 text-rail shadow-[inset_0_0_0_1px_rgba(255,255,255,.06)]";
 const idleItem = "text-rail-muted hover:bg-rail/5 hover:text-rail";
 
 export function AppShell({
@@ -177,39 +172,6 @@ export function AppShell({
               <span className="ml-auto h-1.5 w-1.5 rounded-full bg-rail" aria-hidden />
             ) : null}
           </Link>
-
-          {user.role !== "MAINTENANCE" ? (
-            <>
-              {!mini ? (
-                <p className="px-3 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-rail-muted/80">
-                  Switch demo role
-                </p>
-              ) : null}
-              {demoRoles.map((role) => {
-                const Icon = role.icon;
-                const active = role.role === user.role;
-                return (
-                  <form key={role.role} action={demoLoginAction}>
-                    <input type="hidden" name="role" value={role.role} />
-                    <button
-                      type="submit"
-                      aria-label={mini ? `Sign in as ${role.label}` : undefined}
-                      title={mini ? `Sign in as ${role.label}` : undefined}
-                      className={`mb-1 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-full px-3 text-left text-[13px] font-medium transition-colors duration-150 ${
-                        active ? activeItem : idleItem
-                      } ${mini ? "justify-center px-0" : ""}`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden />
-                      {mini ? null : role.label}
-                      {active && !mini ? (
-                        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-rail" aria-hidden />
-                      ) : null}
-                    </button>
-                  </form>
-                );
-              })}
-            </>
-          ) : null}
         </nav>
 
         <div className="shrink-0 border-t border-rail/10 p-3">

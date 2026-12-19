@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { demoAccounts } from "@/lib/demo-accounts";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
 import { clearSession, createSession, requireRole } from "@/lib/session";
@@ -264,27 +263,6 @@ export async function setMaintenanceWorkerActiveAction(formData: FormData) {
 
   await prisma.user.update({ where: { id }, data: { isActive } });
   revalidatePath("/admin/maintenance-workers");
-}
-
-export async function demoLoginAction(formData: FormData) {
-  const email = String(formData.get("email") ?? "");
-  const role = String(formData.get("role") ?? "");
-  // Email selects a specific demo account; role keeps the sidebar switch working.
-  // Only allowlisted demo emails are accepted — never an arbitrary address.
-  const account = email
-    ? demoAccounts.find((candidate) => candidate.email === email)
-    : demoAccounts.find((candidate) => candidate.role === role);
-  if (!account) redirect("/login?error=demo-unavailable");
-  if (account.role !== "STUDENT") redirect("/login?error=demo-unavailable");
-
-  const user = await prisma.user.findUnique({
-    where: { email: account.email },
-    select: { id: true, isActive: true },
-  });
-  if (!user || !user.isActive) redirect("/login?error=demo-unavailable");
-
-  await createSession(user.id);
-  redirect("/dashboard");
 }
 
 export async function logoutAction() {

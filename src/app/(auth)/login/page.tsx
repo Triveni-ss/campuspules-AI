@@ -1,18 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, GraduationCap, ShieldCheck, Wrench } from "lucide-react";
 
-import { demoLoginAction } from "@/app/actions/auth";
 import { Brand } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LoginForm } from "@/components/auth/login-form";
-import { demoAccounts } from "@/lib/demo-accounts";
 import { riseDelay } from "@/lib/motion";
-
-const roleIcons = {
-  STUDENT: GraduationCap,
-  ADMIN: ShieldCheck,
-  MAINTENANCE: Wrench,
-};
 
 const capabilities = [
   { number: "01", label: "Report", text: "Tell us what needs attention." },
@@ -76,9 +67,7 @@ export default function LoginPage() {
           </div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-moss">Workspace access</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.035em] text-forest">Welcome back</h1>
-          <p className="mt-2 text-sm text-ink-soft">
-            Sign in with your username or email, or use a demo account.
-          </p>
+          <p className="mt-2 text-sm text-ink-soft">Sign in with your username or email.</p>
 
           <div className="mt-8">
             <LoginForm />
@@ -94,40 +83,6 @@ export default function LoginPage() {
             </Link>
           </p>
 
-          <div className="my-7 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-moss">
-            <span className="h-px flex-1 bg-line" />
-            or try the student demo
-            <span className="h-px flex-1 bg-line" />
-          </div>
-
-          <div className="space-y-2">
-            {demoAccounts.filter((user) => user.role === "STUDENT").map((user) => {
-              const Icon = roleIcons[user.role];
-              return (
-                <form key={user.email} action={demoLoginAction}>
-                  <input type="hidden" name="email" value={user.email} />
-                  <button
-                    type="submit"
-                    className="group flex w-full cursor-pointer items-center justify-between rounded-[18px] border border-line bg-paper/70 px-3.5 py-3 text-left shadow-[inset_0_0_0_1px_var(--cp-rim)] backdrop-blur-xl transition duration-150 hover:-translate-y-px hover:bg-paper active:scale-[0.99]"
-                  >
-                    <span className="flex items-center gap-3">
-                      <span className="rounded-full border border-line bg-ivory p-2 text-forest">
-                        <Icon className="h-4 w-4" aria-hidden />
-                      </span>
-                      <span>
-                        <span className="block text-[13px] font-medium text-forest">{user.name}</span>
-                        <span className="block font-mono text-[10px] text-moss">{user.title}</span>
-                      </span>
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-moss transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden />
-                  </button>
-                </form>
-              );
-            })}
-          </div>
-          <p className="mt-6 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-moss">
-            Student demo · Password Campus@2026
-          </p>
           <p className="mt-3 text-center text-[12px] text-ink-soft">
             Maintenance staff?{" "}
             <Link
