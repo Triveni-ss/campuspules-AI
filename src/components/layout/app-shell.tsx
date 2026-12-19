@@ -75,12 +75,10 @@ const idleItem = "text-rail-muted hover:bg-rail/5 hover:text-rail";
 export function AppShell({
   user,
   unreadCount = 0,
-  demoEnabled = false,
   children,
 }: {
   user: { name: string; email: string; role: Role; departmentName?: string | null };
   unreadCount?: number;
-  demoEnabled?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -181,38 +179,34 @@ export function AppShell({
             ) : null}
           </Link>
 
-          {demoEnabled ? (
-            <>
-              {!mini ? (
-                <p className="px-3 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-rail-muted/80">
-                  Switch demo role
-                </p>
-              ) : null}
-              {demoRoles.map((role) => {
-                const Icon = role.icon;
-                const active = role.role === user.role;
-                return (
-                  <form key={role.role} action={demoLoginAction}>
-                    <input type="hidden" name="role" value={role.role} />
-                    <button
-                      type="submit"
-                      aria-label={mini ? `Sign in as ${role.label}` : undefined}
-                      title={mini ? `Sign in as ${role.label}` : undefined}
-                      className={`mb-1 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-full px-3 text-left text-[13px] font-medium transition-colors duration-150 ${
-                        active ? activeItem : idleItem
-                      } ${mini ? "justify-center px-0" : ""}`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden />
-                      {mini ? null : role.label}
-                      {active && !mini ? (
-                        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-rail" aria-hidden />
-                      ) : null}
-                    </button>
-                  </form>
-                );
-              })}
-            </>
+          {!mini ? (
+            <p className="px-3 pb-2 pt-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-rail-muted/80">
+              Switch demo role
+            </p>
           ) : null}
+          {demoRoles.map((role) => {
+            const Icon = role.icon;
+            const active = role.role === user.role;
+            return (
+              <form key={role.role} action={demoLoginAction}>
+                <input type="hidden" name="role" value={role.role} />
+                <button
+                  type="submit"
+                  aria-label={mini ? `Sign in as ${role.label}` : undefined}
+                  title={mini ? `Sign in as ${role.label}` : undefined}
+                  className={`mb-1 flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-full px-3 text-left text-[13px] font-medium transition-colors duration-150 ${
+                    active ? activeItem : idleItem
+                  } ${mini ? "justify-center px-0" : ""}`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden />
+                  {mini ? null : role.label}
+                  {active && !mini ? (
+                    <span className="ml-auto h-1.5 w-1.5 rounded-full bg-rail" aria-hidden />
+                  ) : null}
+                </button>
+              </form>
+            );
+          })}
         </nav>
 
         <div className="shrink-0 border-t border-rail/10 p-3">

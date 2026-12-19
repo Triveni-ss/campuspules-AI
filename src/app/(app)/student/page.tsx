@@ -1,20 +1,16 @@
 import Link from "next/link";
-import { ArrowUpRight, Bell, CirclePlus, ClipboardList, MapPinned, Users } from "lucide-react";
+import { ArrowUpRight, Bell, CirclePlus, ClipboardList, MapPinned } from "lucide-react";
 
 import { PageHeading } from "@/components/dashboard/page-heading";
 import { PulseStrip } from "@/components/dashboard/pulse-strip";
 import { SectionHeading } from "@/components/dashboard/section-heading";
-import { DeleteAccountButton } from "@/components/auth/delete-account-button";
-import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IssueCard } from "@/components/issues/issue-card";
 import { IssueFilters } from "@/components/issues/issue-filters";
 import { ViewTabs } from "@/components/issues/view-tabs";
-import { isDemoEmail } from "@/lib/demo-mode";
 import { getBuildings, getIssueCount, getIssues, getStudentStats, type IssueQuery } from "@/lib/issues";
 import { riseDelay } from "@/lib/motion";
 import { requireRole } from "@/lib/session";
-import { getStudentDirectory } from "@/lib/students";
 
 function one(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -42,14 +38,12 @@ export default async function StudentPage({
     view: one(params.view) ?? "all",
   };
 
-  const [stats, issues, count, buildings, students] = await Promise.all([
+  const [stats, issues, count, buildings] = await Promise.all([
     getStudentStats(user.id),
     getIssues(query, user),
     getIssueCount(query, user),
     getBuildings(),
-    getStudentDirectory(),
   ]);
-  const demoCount = students.filter((student) => student.isDemo).length;
 
   return (
     <div className="space-y-8">
@@ -147,66 +141,6 @@ export default async function StudentPage({
           )}
         </div>
       </section>
-
-      <section aria-labelledby="students">
-        <SectionHeading
-          id="students"
-          eyebrow="Directory"
-          title="Students"
-          description="Everyone registered as a student on CampusPulse. Names only — contact details stay private, and only you can delete your own account."
-          aside={
-            <span className="rounded-[3px] border border-line bg-paper px-2 py-0.5 font-mono text-[11px] tabular-nums text-ink-soft">
-              {students.length} {students.length === 1 ? "student" : "students"} · {demoCount} demo
-            </span>
-          }
-        />
-
-        <div className="mt-4 border border-line bg-paper">
-          {students.length === 0 ? (
-            <EmptyState
-              icon={Users}
-              title="No students yet"
-              description="Student accounts created through the registration form will appear here."
-            />
-          ) : (
-            <ul className="grid gap-px bg-line/70 sm:grid-cols-2 xl:grid-cols-3">
-              {students.map((student) => (
-                <li
-                  key={student.id}
-                  className="flex min-w-0 items-center justify-between gap-3 bg-paper px-4 py-3"
-                >
-                  <span className="min-w-0 truncate text-[13px] font-medium text-forest">
-                    {student.name}
-                  </span>
-                  <span className="flex shrink-0 items-center gap-1.5">
-                    {student.id === user.id ? <Badge tone="info">You</Badge> : null}
-                    {student.isDemo ? <Badge tone="neutral">Demo</Badge> : null}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-
-      {!isDemoEmail(user.email) ? (
-        <section aria-labelledby="account" className="border-t border-line pt-8">
-          <SectionHeading
-            id="account"
-            eyebrow="Account"
-            title="Delete your account"
-            description="Permanently remove your login if it has no activity, or deactivate it while keeping your complaint history."
-          />
-          <div className="mt-4 flex flex-wrap items-start justify-between gap-4 border border-alert/30 bg-alert/5 px-5 py-4">
-            <p className="max-w-xl text-[13px] leading-relaxed text-ink-soft">
-              Deleting your account signs you out immediately. If you have never filed a report or created other
-              campus records, your account is permanently deleted. If you have complaint history, your account is
-              deactivated so your reports remain available to campus operations.
-            </p>
-            <DeleteAccountButton />
-          </div>
-        </section>
-      ) : null}
     </div>
   );
 }

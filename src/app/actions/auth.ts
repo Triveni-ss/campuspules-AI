@@ -1,15 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { Prisma } from "@prisma/client";
 import { z } from "zod";
 
-import { demoAccounts, demoLoginEnabled } from "@/lib/demo-accounts";
-import { isDemoEmail } from "@/lib/demo-mode";
+import { demoAccounts } from "@/lib/demo-accounts";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
-import { clearSession, createSession, getSession } from "@/lib/session";
-import { STUDENT_LINK_COUNTS } from "@/lib/students";
+import { clearSession, createSession } from "@/lib/session";
 
 const credentials = z.object({
   identifier: z.string().trim().min(1).max(200),
@@ -57,7 +54,7 @@ const registerSchema = z
       .toLowerCase()
       .regex(
         /^[a-z0-9][a-z0-9._-]{2,29}$/,
-        "Use 3-30 lowercase letters, numbers, dots, dashes or underscores.",
+        "Use 3–30 lowercase letters, numbers, dots, dashes or underscores.",
       ),
     email: z.string().trim().toLowerCase().email("Enter a valid email address."),
     password: z.string().min(8, "Use at least 8 characters.").max(200),
@@ -137,12 +134,10 @@ export async function registerAction(
 }
 
 export async function demoLoginAction(formData: FormData) {
-  if (!demoLoginEnabled()) redirect("/login?error=demo-unavailable");
-
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const role = String(formData.get("role") ?? "").trim().toUpperCase();
+  const email = String(formData.get("email") ?? "");
+  const role = String(formData.get("role") ?? "");
   // Email selects a specific demo account; role keeps the sidebar switch working.
-  // Only allowlisted demo emails are accepted - never an arbitrary address.
+  // Only allowlisted demo emails are accepted — never an arbitrary address.
   const account = email
     ? demoAccounts.find((candidate) => candidate.email === email)
     : demoAccounts.find((candidate) => candidate.role === role);
@@ -162,64 +157,4 @@ export async function demoLoginAction(formData: FormData) {
 export async function logoutAction() {
   await clearSession();
   redirect("/login");
-}
-
-export type DeleteAccountState = { error?: string };
-
-/**
- * Student self-delete. Accounts with no linked records are removed
- * permanently. Accounts with complaint or other history are deactivated so
- * campus records survive, matching the existing isActive login guard.
- * Seeded demo accounts are never deletable, and only STUDENT sessions can
- * invoke this action.
- */
-export async function deleteOwnAccountAction(
-  _state: DeleteAccountState,
-  formData: FormData,
-): Promise<DeleteAccountState> {
-  if (formData.get("confirm") !== "delete") {
-    return { error: "Confirm account deletion to continue." };
-  }
-
-  const current = await getSession();
-  if (!current) redirect("/login");
-  if (current.role !== "STUDENT") redirect("/dashboard");
-  if (isDemoEmail(current.email)) return { error: "Demo accounts cannot be deleted." };
-
-  const account = await prisma.user.findUnique({
-    where: { id: current.id },
-    select: {
-      id: true,
-      role: true,
-      email: true,
-      _count: { select: STUDENT_LINK_COUNTS },
-    },
-  });
-  if (!account) redirect("/login");
-  if (account.role !== "STUDENT") redirect("/dashboard");
-  if (isDemoEmail(account.email)) return { error: "Demo accounts cannot be deleted." };
-
-  const hasRecords = Object.values(account._count).some((count) => count > 0);
-  let outcome: "deleted" | "deactivated" = "deleted";
-
-  if (hasRecords) {
-    await prisma.user.update({ where: { id: account.id }, data: { isActive: false } });
-    outcome = "deactivated";
-  } else {
-    try {
-      await prisma.user.delete({ where: { id: account.id } });
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
-        // A record was linked between the check and the delete; keep history.
-        await prisma.user.update({ where: { id: account.id }, data: { isActive: false } });
-        outcome = "deactivated";
-      } else if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025")) {
-        console.error("deleteOwnAccountAction failed:", error);
-        return { error: "We could not delete your account right now. Please try again." };
-      }
-    }
-  }
-
-  await clearSession();
-  redirect(`/login?account=${outcome}`);
 }
