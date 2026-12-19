@@ -53,7 +53,7 @@ export default async function StaffPage({
       <PageHeading
         eyebrow={`${user.departmentName ?? "Maintenance"} workspace`}
         title="Work queue"
-        description={`Signed in as ${user.name} (${user.departmentName ?? "Maintenance"}). Only tasks assigned to you appear here — if an issue was assigned to another technician, use that demo account to work it.`}
+        description={`Signed in as ${user.name} (${user.departmentName ?? "Maintenance"}). Only tasks assigned to you appear here.`}
         aside={
           <Badge tone={stats.overdue > 0 ? "critical" : "info"}>
             {stats.overdue > 0 ? `${stats.overdue} overdue` : "On schedule"}

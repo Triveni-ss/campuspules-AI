@@ -96,12 +96,12 @@ export default function LoginPage() {
 
           <div className="my-7 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-moss">
             <span className="h-px flex-1 bg-line" />
-            or continue with a demo account
+            or try the student demo
             <span className="h-px flex-1 bg-line" />
           </div>
 
           <div className="space-y-2">
-            {demoAccounts.filter((user) => user.role !== "ADMIN").map((user) => {
+            {demoAccounts.filter((user) => user.role === "STUDENT").map((user) => {
               const Icon = roleIcons[user.role];
               return (
                 <form key={user.email} action={demoLoginAction}>
@@ -126,7 +126,16 @@ export default function LoginPage() {
             })}
           </div>
           <p className="mt-6 text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-moss">
-            Demo accounts · Password Campus@2026
+            Student demo · Password Campus@2026
+          </p>
+          <p className="mt-3 text-center text-[12px] text-ink-soft">
+            Maintenance staff?{" "}
+            <Link
+              href="/maintenance/login"
+              className="font-medium text-forest underline decoration-line underline-offset-4 hover:decoration-forest"
+            >
+              Sign in to the work queue
+            </Link>
           </p>
         </div>
       </section>

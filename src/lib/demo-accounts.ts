@@ -1,7 +1,7 @@
 import type { Role } from "@/lib/domain";
 
-// Seeded demo accounts. Passwords are set by prisma/seed.ts; no password is
-// accepted from the client beyond the sign-in form.
+// Seeded demo accounts. Maintenance workers are created by an administrator
+// and sign in at /maintenance/login; they are not listed here.
 export const demoAccounts: {
   role: Role;
   name: string;
@@ -22,27 +22,6 @@ export const demoAccounts: {
     username: "admin",
     email: "admin@campuspulse.demo",
     title: "Campus Operations Administrator",
-  },
-  {
-    role: "MAINTENANCE",
-    name: "Ravi Kumar",
-    username: "staff",
-    email: "staff@campuspulse.demo",
-    title: "Maintenance Technician – Electrical",
-  },
-  {
-    role: "MAINTENANCE",
-    name: "Imran Sheikh",
-    username: "plumbing",
-    email: "plumbing@campuspulse.demo",
-    title: "Maintenance Technician – Plumbing & Water",
-  },
-  {
-    role: "MAINTENANCE",
-    name: "Priya Nair",
-    username: "housekeeping",
-    email: "housekeeping@campuspulse.demo",
-    title: "Maintenance Technician – Housekeeping",
   },
 ];
 
